@@ -136,4 +136,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 👥 Authors
 
 - **Maksaad02** - *Initial work*
-- **NouhailaRajib** - *Frontend Developer*
+- **NouhailaRajib** - *Initial work*
