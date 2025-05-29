@@ -1,73 +1,138 @@
-# Welcome to your Lovable project
+# RecOuVTeK Frontend
 
-## Project info
+A modern web application for debt recovery and management, built with React, TypeScript, and Vite. This frontend provides a user-friendly interface for managing clients, debts, payments, and reminders in the debt collection process.
 
-**URL**: https://lovable.dev/projects/c6ab133c-cbd5-4150-b980-316e5442220d
+## 🚀 Features
 
-## How can I edit this code?
+- **Authentication & Authorization**
+  - Secure user login and registration
+  - Role-based access control
+  - Profile management
 
-There are several ways of editing your application.
+- **Client Management**
+  - Create and manage client profiles
+  - View client history and status
+  - Detailed client information tracking
 
-**Use Lovable**
+- **Debt Management**
+  - Create and track debts
+  - Monitor debt status and history
+  - Detailed debt information and documentation
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/c6ab133c-cbd5-4150-b980-316e5442220d) and start prompting.
+- **Payment Tracking**
+  - Record and track payments
+  - Payment history visualization
+  - Payment schedule management
 
-Changes made via Lovable will be committed automatically to this repo.
+- **Reminder System**
+  - Automated reminder creation
+  - Reminder scheduling and tracking
+  - Custom reminder templates
 
-**Use your preferred IDE**
+- **Modern UI/UX**
+  - Responsive design for all devices
+  - Dark/Light theme support
+  - Interactive dashboards and charts
+  - Shadcn UI components
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## 🛠️ Tech Stack
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- **React** - Frontend library
+- **TypeScript** - Type safety and better developer experience
+- **Vite** - Next generation frontend tooling
+- **Tailwind CSS** - Utility-first CSS framework
+- **Shadcn UI** - High-quality UI components
+- **React Router** - Application routing
+- **React Query** - Server state management
+- **React Hook Form** - Form handling
+- **Zod** - Schema validation
 
-Follow these steps:
+## 🚦 Getting Started
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### Prerequisites
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+- Node.js (v18 or higher)
+- npm or yarn or pnpm
 
-# Step 3: Install the necessary dependencies.
-npm i
+### Installation
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Maksaad02/RecOuVTeK_Front.git
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   # or
+   yarn install
+   # or
+   pnpm install
+   ```
+
+3. Create a `.env` file in the root directory and add necessary environment variables:
+   ```env
+   VITE_API_URL=your_backend_api_url
+   ```
+
+4. Start the development server:
+   ```bash
+   npm run dev
+   # or
+   yarn dev
+   # or
+   pnpm dev
+   ```
+
+The application will be available at `http://localhost:8081` (or another port if 8081 is in use).
+
+## 📦 Build
+
+To build the application for production:
+
+```bash
+npm run build
+# or
+yarn build
+# or
+pnpm build
 ```
 
-**Edit a file directly in GitHub**
+## 🧪 Testing
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```bash
+npm run test
+# or
+yarn test
+# or
+pnpm test
+```
 
-**Use GitHub Codespaces**
+## 📝 Project Structure
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```
+src/
+├── components/     # Reusable components
+├── contexts/      # React contexts
+├── hooks/         # Custom hooks
+├── lib/           # Utility functions
+├── models/        # TypeScript interfaces/types
+├── pages/         # Application pages/routes
+└── utils/         # Helper functions
+```
 
-## What technologies are used for this project?
+## 🤝 Contributing
 
-This project is built with:
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## 📄 License
 
-## How can I deploy this project?
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-Simply open [Lovable](https://lovable.dev/projects/c6ab133c-cbd5-4150-b980-316e5442220d) and click on Share -> Publish.
+## 👥 Authors
 
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+- **Maksaad02** - *Initial work*
