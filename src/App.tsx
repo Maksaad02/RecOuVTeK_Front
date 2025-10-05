@@ -9,7 +9,6 @@ import { AuthProvider } from "./contexts/AuthContext";
 import Dashboard from "./pages/Dashboard";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
-import Register from "./pages/Register";
 import Debts from "./pages/Debts";
 import DebtForm from "./pages/DebtForm";
 import DebtDetail from "./pages/DebtDetails";
@@ -42,7 +41,6 @@ const App = () => (
             
             {/* Auth routes */}
             <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
             
             {/* Protected routes */}
             <Route element={<Layout />}>

@@ -22,7 +22,10 @@ import {
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Users, UserCheck, UserX, Search } from 'lucide-react';
+import { Users, UserCheck, UserX, Search, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 
 interface User {
   id: number;
@@ -35,30 +38,32 @@ const UserManagement: React.FC = () => {
   const { toast } = useToast();
   const [users, setUsers] = useState<User[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+  const [roles, setRoles] = useState<{ id: number; nom: string }[]>([]);
+  const [formData, setFormData] = useState({ nom: '', email: '', motDePasse: '', confirmPassword: '', roleId: '' });
 
   // ✅ Charger tous les utilisateurs au montage
   useEffect(() => {
     fetchUsers();
+    fetchRoles();
   }, []);
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch('http://34.226.195.59:8080/api/utilisateurs', {
+      const response = await fetch('http://localhost:8080/api/utilisateurs', {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('auth_token')}`,
         },
       });
       const data: User[] = await response.json();
-      console.log('Received users data:', data); // Debug log
+      console.log('Received users data:', data);
 
-      // Make sure we properly map the roles from the backend
       const mappedUsers: User[] = data.map((user: User) => ({
         ...user,
-        // Ensure role is lowercase to match our type
         role: user.role?.toLowerCase() === 'admin' ? 'admin' as const : 'agent' as const
       }));
 
-      console.log('Mapped users:', mappedUsers); // Debug log
+      console.log('Mapped users:', mappedUsers);
       setUsers(mappedUsers);
     } catch (error) {
       console.error('Error in fetchUsers:', error);
@@ -69,12 +74,23 @@ const UserManagement: React.FC = () => {
     }
   };
 
-  // 🔁 Modifier le rôle
+  const fetchRoles = async () => {
+    try {
+      const response = await fetch('http://localhost:8080/api/roles', {
+        headers: { Authorization: `Bearer ${localStorage.getItem('auth_token')}` }
+      });
+      const data = await response.json();
+      setRoles(data);
+    } catch (error) {
+      console.error('Error in fetchRoles:', error);
+    }
+  };
+
   const handleRoleChange = async (userId: number, newRole: 'admin' | 'agent') => {
     try {
-      console.log('Updating role for user:', userId, 'to:', newRole); // Debug log
+      console.log('Updating role for user:', userId, 'to:', newRole);
       
-      await fetch(`http://34.226.195.59:8080/api/utilisateurs/${userId}/role`, {
+      await fetch(`http://localhost:8080/api/utilisateurs/${userId}/role`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -88,7 +104,7 @@ const UserManagement: React.FC = () => {
         description: `L'utilisateur a maintenant le rôle ${newRole === 'admin' ? 'Administrateur' : 'Agent'}.`,
       });
 
-      fetchUsers(); // rafraîchir la liste
+      fetchUsers();
     } catch (error) {
       console.error('Error in handleRoleChange:', error);
       toast({
@@ -142,12 +158,96 @@ const UserManagement: React.FC = () => {
       {/* Gestion des utilisateurs */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
-            Gestion des Utilisateurs
-          </CardTitle>
-        </CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <Users className="h-5 w-5" />
+              Gestion des Utilisateurs
+            </CardTitle>
+            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-debt-blue hover:bg-debt-lightBlue">
+                  <Plus className="mr-2 h-4 w-4" /> Créer un utilisateur
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Créer un nouvel utilisateur</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="nom">Nom complet</Label>
+                    <Input id="nom" value={formData.nom} onChange={(e) => setFormData({ ...formData, nom: e.target.value })} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="motDePasse">Mot de passe</Label>
+                    <Input id="motDePasse" type="password" value={formData.motDePasse} onChange={(e) => setFormData({ ...formData, motDePasse: e.target.value })} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmPassword">Confirmer le mot de passe</Label>
+                    <Input id="confirmPassword" type="password" value={formData.confirmPassword} onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Rôle</Label>
+                    <Select value={formData.roleId} onValueChange={(v) => setFormData({ ...formData, roleId: v })}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Sélectionner un rôle" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {roles.map((r) => (
+                          <SelectItem key={r.id} value={String(r.id)}>{r.nom}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
 
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setIsOpen(false)}>Annuler</Button>
+                  <Button onClick={async () => {
+                    try {
+                      if (formData.motDePasse !== formData.confirmPassword) {
+                        toast({ title: 'Erreur', description: 'Les mots de passe ne correspondent pas' });
+                        return;
+                      }
+                      if (formData.motDePasse.length < 6) {
+                        toast({ title: 'Erreur', description: 'Le mot de passe doit contenir au moins 6 caractères' });
+                        return;
+                      }
+
+                      const res = await fetch('http://localhost:8080/api/utilisateurs', {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'application/json',
+                          Authorization: `Bearer ${localStorage.getItem('auth_token')}`,
+                        },
+                        body: JSON.stringify({
+                          nom: formData.nom,
+                          email: formData.email,
+                          motDePasse: formData.motDePasse,
+                          roleId: Number(formData.roleId),
+                        }),
+                      });
+                      if (!res.ok) {
+                        const msg = await res.text();
+                        throw new Error(msg || 'Erreur de création');
+                      }
+                      setIsOpen(false);
+                      setFormData({ nom: '', email: '', motDePasse: '', confirmPassword: '', roleId: '' });
+                      toast({ title: 'Utilisateur créé' });
+                      fetchUsers();
+                    } catch (e: any) {
+                      toast({ title: 'Erreur', description: e.message });
+                    }
+                  }}>Créer</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </CardHeader>
         <CardContent>
           {/* Recherche */}
           <div className="mb-6">

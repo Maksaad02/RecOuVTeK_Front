@@ -96,12 +96,7 @@ const Login: React.FC = () => {
                 {loading ? "Connexion en cours..." : "Se connecter"}
               </Button>
               
-              <div className="text-center text-sm text-gray-600">
-                Pas encore de compte?{" "}
-                <Link to="/register" className="text-debt-lightBlue hover:underline">
-                  Créer un compte
-                </Link>
-              </div>
+              {/* Inscription publique supprimée */}
             </CardFooter>
           </form>
         </Card>

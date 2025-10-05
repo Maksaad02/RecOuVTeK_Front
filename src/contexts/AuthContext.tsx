@@ -16,7 +16,7 @@ interface AuthContextType {
   authToken: string | null;
 } 
 
-const API_URL = "http://34.226.195.59:8080/api"; // Replace with your Spring Boot API URL
+const API_URL = "http://localhost:8080/api"; // Replace with your Spring Boot API URL
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -74,34 +74,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     validateStoredToken();
   }, []);
 
-  // Register functionality connecting to Spring Boot backend
-  const register = async (name: string, email: string, password: string) => {
-    try {
-      const response = await fetch(`${API_URL}/register`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          nom: name,
-          email,
-          motDePasse: password
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        toast.error(errorData || "Erreur d'inscription");
-        return false;
-      }
-
-      toast.success("Compte créé avec succès. Vous pouvez maintenant vous connecter.");
-      return true;
-    } catch (error) {
-      console.error("Register error:", error);
-      toast.error("Erreur de connexion au serveur");
-      return false;
-    }
+  // Public registration removed; keep stub for compatibility
+  const register = async () => {
+    toast.error("L'inscription publique est désactivée. Contactez un administrateur.");
+    return false;
   };
 
   // Login functionality connecting to Spring Boot backend
