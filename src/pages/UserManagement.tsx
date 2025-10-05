@@ -22,9 +22,10 @@ import {
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 import { Users, UserCheck, UserX, Search, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 
 interface User {
@@ -36,6 +37,7 @@ interface User {
 
 const UserManagement: React.FC = () => {
   const { toast } = useToast();
+  const { currentUser } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -44,9 +46,11 @@ const UserManagement: React.FC = () => {
 
   // ✅ Charger tous les utilisateurs au montage
   useEffect(() => {
+    console.log('Current user:', currentUser);
+    console.log('Current user role:', currentUser?.role);
     fetchUsers();
     fetchRoles();
-  }, []);
+  }, [currentUser]);
 
   const fetchUsers = async () => {
     try {
@@ -76,10 +80,18 @@ const UserManagement: React.FC = () => {
 
   const fetchRoles = async () => {
     try {
+      console.log('Fetching roles...');
       const response = await fetch('http://localhost:8080/api/roles', {
         headers: { Authorization: `Bearer ${localStorage.getItem('auth_token')}` }
       });
+      console.log('Roles response status:', response.status);
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Roles fetch error:', errorText);
+        return;
+      }
       const data = await response.json();
+      console.log('Roles data:', data);
       setRoles(data);
     } catch (error) {
       console.error('Error in fetchRoles:', error);
@@ -172,6 +184,9 @@ const UserManagement: React.FC = () => {
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Créer un nouvel utilisateur</DialogTitle>
+                  <DialogDescription>
+                    Remplissez le formulaire ci-dessous pour créer un nouvel utilisateur dans le système.
+                  </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   <div className="space-y-2">
@@ -217,6 +232,18 @@ const UserManagement: React.FC = () => {
                         toast({ title: 'Erreur', description: 'Le mot de passe doit contenir au moins 6 caractères' });
                         return;
                       }
+                      if (!formData.roleId) {
+                        toast({ title: 'Erreur', description: 'Veuillez sélectionner un rôle' });
+                        return;
+                      }
+
+                      console.log('Creating user with data:', {
+                        nom: formData.nom,
+                        email: formData.email,
+                        motDePasse: formData.motDePasse,
+                        roleId: Number(formData.roleId),
+                      });
+                      console.log('Auth token:', localStorage.getItem('auth_token'));
 
                       const res = await fetch('http://localhost:8080/api/utilisateurs', {
                         method: 'POST',
@@ -231,8 +258,13 @@ const UserManagement: React.FC = () => {
                           roleId: Number(formData.roleId),
                         }),
                       });
+                      
+                      console.log('Response status:', res.status);
+                      console.log('Response headers:', [...res.headers.entries()]);
+                      
                       if (!res.ok) {
                         const msg = await res.text();
+                        console.error('Error response:', msg);
                         throw new Error(msg || 'Erreur de création');
                       }
                       setIsOpen(false);
@@ -240,6 +272,7 @@ const UserManagement: React.FC = () => {
                       toast({ title: 'Utilisateur créé' });
                       fetchUsers();
                     } catch (e: any) {
+                      console.error('Create user error:', e);
                       toast({ title: 'Erreur', description: e.message });
                     }
                   }}>Créer</Button>
